@@ -175,9 +175,16 @@ EWX 14 washing machine
          00 01 00 01 00 00 00 00
          00 02 00 02 00 00 00 00
          00 07 00 07 00 00 00 00
-      04 
-         00 00 46 00
-         00 00 1E 00
+      04 - load
+         xx xx - measured load, probably in grams
+         00 00 - not measured yet
+         FF FF - measuring
+         03 E8 - 1000 -> 1 kg
+               xx - max load of the program x 0.1 kg
+               1E - 3 kg
+               46 - 7 kg
+               50 - 8 kg
+                  00
       07
          00 76 - clothes+ off
          xx xx
@@ -206,6 +213,24 @@ EWX 14 washing machine
    03
 ```
 
+
+
+## Programs of the AEG LR6F66486
+
+Defaults after selecting the program. The numbers differ from the EW6SN347SHI.
+
+| Nr | Program (German panel)               | Temp | Spin | Minutes | Max load |
+|----|--------------------------------------|------|------|---------|----------|
+| 1  | Eco 40-60                            | 40   | 1400 | 188     | 8 kg     |
+| 2  | Cotton (Baumwolle)                   | 40   | 1400 | 154     | 8 kg     |
+| 3  | Synthetics (Pflegeleicht)            | 40   | 1200 | 127     | 3 kg     |
+| 4  | Delicates (Feinwäsche)               | 30   | 1200 | 72      | 2 kg     |
+| 5  | Wool (Wolle)                         | 40   | 1200 | 63      | 1.5 kg   |
+| 6  | 20 min - 3 kg                        | 30   | 1200 | 20      | 3 kg     |
+| 7  | Down (Daunen)                        | 40   | 800  | 101     | 3 kg     |
+| 8  | Outdoor                              | 30   | 1200 | 99      | 2.5 kg   |
+| 9  | Machine cleaning (Maschinenreinigung)| 60   | 1200 | 95      | -        |
+| 10 | Hygiene                              | 60   | 1400 | 245     | 8 kg     |
 
 
 ## Inverter
