@@ -20,7 +20,7 @@ ElectroluxWashingMachineMacsComponent = electrolux_washing_machine_macs_ns.class
 
 CONFIG_SCHEMA = CONFIG_SCHEMA_BASE.extend({
     cv.GenerateID(): cv.declare_id(ElectroluxWashingMachineMacsComponent),
-    cv.Optional(CONF_MOTOR_DRUM_RATIO): cv.float_range(0, 100),
+    cv.Optional(CONF_MOTOR_DRUM_RATIO, default=1.0): cv.float_range(0, 100),
 })
 
 async def to_code(config):

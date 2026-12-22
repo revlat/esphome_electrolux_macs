@@ -9,10 +9,14 @@ from . import CONF_ELECTROLUX_WASHING_MACHINE_MACS_ID, ElectroluxWashingMachineM
 
 CONF_SELECTED_PROGRAM_NAME = "selected_program_name"
 CONF_ACTIVE_ALARM = "active_alarm"
+CONF_APPLIANCE_STATE = "appliance_state"
+CONF_PROGRAM_PHASE = "program_phase"
 
 TYPES = [
     CONF_SELECTED_PROGRAM_NAME,
-    CONF_ACTIVE_ALARM
+    CONF_ACTIVE_ALARM,
+    CONF_APPLIANCE_STATE,
+    CONF_PROGRAM_PHASE
 ]
 
 CONFIG_SCHEMA = cv.Schema(
@@ -21,7 +25,9 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_SELECTED_PROGRAM_NAME): text_sensor.text_sensor_schema(),
         cv.Optional(CONF_ACTIVE_ALARM): text_sensor.text_sensor_schema(
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC
-        )
+        ),
+        cv.Optional(CONF_APPLIANCE_STATE): text_sensor.text_sensor_schema(),
+        cv.Optional(CONF_PROGRAM_PHASE): text_sensor.text_sensor_schema()
     }
 ).extend(cv.COMPONENT_SCHEMA)
 

@@ -37,10 +37,14 @@ class ElectroluxWashingMachineMacsComponent : public esphome::electrolux_macs::E
   SUB_SENSOR(current_water_temperature)
   SUB_SENSOR(total_working_hours)
   SUB_SENSOR(total_cycles)
+  SUB_SENSOR(load)
+  SUB_SENSOR(max_load)
 #endif
 
 #ifdef USE_TEXT_SENSOR
   SUB_TEXT_SENSOR(active_alarm)
+  SUB_TEXT_SENSOR(appliance_state)
+  SUB_TEXT_SENSOR(program_phase)
 //  SUB_TEXT_SENSOR(selected_program_name)
 #endif
 

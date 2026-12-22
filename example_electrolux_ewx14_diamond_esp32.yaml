@@ -94,6 +94,10 @@ sensor:
       name: "Wash temperature"
     spin_speed:
       name: "Spin speed"
+    load:
+      name: "Load"
+    max_load:
+      name: "Max load"
       
 binary_sensor:
   - platform: electrolux_washing_machine_macs
@@ -136,6 +140,11 @@ mapping:
       14: "Denim"
 
 text_sensor:
+  - platform: electrolux_washing_machine_macs
+    appliance_state:
+      name: "State"
+    program_phase:
+      name: "Phase"
   - platform: template
     id: washing_machine_selected_program_name
     name: "Selected program"

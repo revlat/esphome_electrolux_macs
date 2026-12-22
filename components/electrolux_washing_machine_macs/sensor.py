@@ -10,10 +10,12 @@ from esphome.const import (
     DEVICE_CLASS_MOISTURE,
     DEVICE_CLASS_SPEED,
     DEVICE_CLASS_TEMPERATURE,
+    DEVICE_CLASS_WEIGHT,
     ENTITY_CATEGORY_DIAGNOSTIC,
     UNIT_CELSIUS,
     UNIT_MINUTE,
     UNIT_HOUR,
+    UNIT_KILOGRAM,
     UNIT_REVOLUTIONS_PER_MINUTE,
 )
 
@@ -30,6 +32,8 @@ CONF_CURRENT_DRUM_SPEED = "current_drum_speed"
 CONF_CURRENT_WATER_TEMPERATURE = "current_water_temperature"
 CONF_TOTAL_WORKING_HOURS = "total_working_hours"
 CONF_TOTAL_CYCLES = "total_cycles"
+CONF_LOAD = "load"
+CONF_MAX_LOAD = "max_load"
 
 TYPES = [
     CONF_REMAINING_TIME,
@@ -42,7 +46,9 @@ TYPES = [
     CONF_CURRENT_DRUM_SPEED,
     CONF_CURRENT_WATER_TEMPERATURE,
     CONF_TOTAL_WORKING_HOURS,
-    CONF_TOTAL_CYCLES
+    CONF_TOTAL_CYCLES,
+    CONF_LOAD,
+    CONF_MAX_LOAD
 ]
 
 CONFIG_SCHEMA = cv.Schema(
@@ -110,7 +116,17 @@ CONFIG_SCHEMA = cv.Schema(
             accuracy_decimals=0,
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
             state_class=STATE_CLASS_TOTAL_INCREASING,
-            device_class=DEVICE_CLASS_DURATION,
+        ),
+        cv.Optional(CONF_LOAD): sensor.sensor_schema(
+            unit_of_measurement=UNIT_KILOGRAM,
+            accuracy_decimals=1,
+            state_class=STATE_CLASS_MEASUREMENT,
+            device_class=DEVICE_CLASS_WEIGHT,
+        ),
+        cv.Optional(CONF_MAX_LOAD): sensor.sensor_schema(
+            unit_of_measurement=UNIT_KILOGRAM,
+            accuracy_decimals=1,
+            device_class=DEVICE_CLASS_WEIGHT,
         )
     }
 ).extend(cv.COMPONENT_SCHEMA)

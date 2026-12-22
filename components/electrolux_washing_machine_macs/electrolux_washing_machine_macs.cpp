@@ -8,6 +8,34 @@ namespace electrolux_washing_machine_macs {
 
 static const char *const TAG = "electrolux_washing_machine_macs";
 
+#ifdef USE_TEXT_SENSOR
+static const char *appliance_state_to_string(uint8_t state) {
+  switch (state) {
+    case MACS_APPLIANCE_STATE_STANDBY: return "Off";
+    case MACS_APPLIANCE_STATE_IDLE: return "Idle";
+    case MACS_APPLIANCE_STATE_RUNNING: return "Running";
+    case MACS_APPLIANCE_STATE_FINISHED: return "Finished";
+    case MACS_APPLIANCE_STATE_PAUSED: return "Paused";
+    case MACS_APPLIANCE_STATE_WAITING_FOR_DOOR: return "Waiting for door";
+    case MACS_APPLIANCE_STATE_PENDING_START: return "Delayed start";
+    case MACS_APPLIANCE_STATE_ERROR: return "Error";
+    default: return "Unknown";
+  }
+}
+
+static const char *program_phase_to_string(uint8_t state, uint8_t phase) {
+  if (state != MACS_APPLIANCE_STATE_RUNNING && state != MACS_APPLIANCE_STATE_PAUSED) return "Idle";
+  switch (phase) {
+    case 0x00: return "Idle";
+    case 0x01: return "Pre-wash";
+    case 0x02: return "Wash";
+    case 0x03: return "Rinse";
+    case 0x04: return "Spin";
+    default: return "Unknown";
+  }
+}
+#endif
+
 
 void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t source, std::vector<uint8_t> data) {  
   uint8_t msg_type_ = data[0];
@@ -39,11 +67,22 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
           tmp_ = encode_uint16(data[3], data[4]);
           if (this->total_cycles_sensor_) this->total_cycles_sensor_->publish_state(tmp_);
           break;
+        case MACS_TIME_CHANGE_LOAD:
+          if (data.size() < 6) break;
+          tmp_ = encode_uint16(data[3], data[4]);
+          // 0 = not measured yet, 65535 = measuring
+          if (this->load_sensor_) this->load_sensor_->publish_state((tmp_ == 0 || tmp_ == 65535) ? NAN : ((float) tmp_) / 1000);
+          if (this->max_load_sensor_) this->max_load_sensor_->publish_state(data[5] == 0 ? NAN : ((float) data[5]) / 10);
+          break;
       }
 #endif
       break;
       
     case MACS_MESSAGE_TYPE_STATE:
+#ifdef USE_TEXT_SENSOR
+      if (this->appliance_state_text_sensor_) this->appliance_state_text_sensor_->publish_state(appliance_state_to_string(data[2]));
+      if (this->program_phase_text_sensor_) this->program_phase_text_sensor_->publish_state(program_phase_to_string(data[2], data[3]));
+#endif
       switch (data[2]) {
         case MACS_APPLIANCE_STATE_STANDBY:
 #ifdef USE_BINARY_SENSOR
@@ -63,6 +102,8 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
           if (this->wash_temperature_sensor_) this->wash_temperature_sensor_->publish_state(NAN);
           if (this->spin_speed_sensor_) this->spin_speed_sensor_->publish_state(NAN);
           if (this->time_manager_sensor_) this->time_manager_sensor_->publish_state(NAN);
+          if (this->load_sensor_) this->load_sensor_->publish_state(NAN);
+          if (this->max_load_sensor_) this->max_load_sensor_->publish_state(NAN);
 #endif
           break;
         case MACS_APPLIANCE_STATE_IDLE:
