@@ -163,7 +163,7 @@ EWX 14 washing machine
       01 - delay start remaining time
          xx xx - value x 10 seconds
          02 45 - ca. 97 mins
-      02 - total washed hours counter, sent sometimes or when requested
+      02 - total washed hours counter, sent sometimes or when requested (LR6F66486: every 6 min while running)
          xx xx - hours * 10
          01 F8 - 504 -> 50,4 Hr
                xx xx - previous field repeated
@@ -187,6 +187,7 @@ EWX 14 washing machine
                   00
       07
          00 76 - clothes+ off
+         00 D2 - 210 min, new program time, sent 30 s before 00 jumps to it (LR6F66486)
          xx xx
       08 - ???
          00
@@ -312,15 +313,15 @@ AD 00 04 B4 3C 23 1E 2C 54 60 02 E9
    03 - from inverter to controller
       xx xx - motor speed
             xx xx
-                  xx - Drum temperature like ?
-                     xx - controller temperature like
+                  xx - Drum temperature like ? (LR6F66486: water temperature, 14 -> 40 while heating)
+                     xx - controller temperature like (LR6F66486: 0 until the heating starts, so probably something else)
                         xx xx
                               00
                               01 
                                  00
                                     00
                                     20
-                                       xx xx - Water level
+                                       xx xx - Water level (LR6F66486: depends on drum rotation and direction, so probably something else)
                                              xx
                                                 00 00
                                                 01 AB

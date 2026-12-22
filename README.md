@@ -48,7 +48,7 @@ Findings by [revlat](https://github.com/revlat): on an AEG LR6F66486 (PNC 914913
 ```
         MACS (5V) ---[100k]---> ESP_RX (3.3V)
 ```
-The protection diode of the ESP32 input clamps the voltage, and the 100k limits the current to about 15 uA. This is outside the datasheet's input voltage range, but in a first test of about 11 minutes all 532 captured frames had a valid checksum. Do not enable an internal pull-up or pull-down on the RX pin (`mode: INPUT`), it would shift the level.
+The protection diode of the ESP32 input clamps the voltage, and the 100k limits the current to about 15 uA. This is outside the datasheet's input voltage range, but it works fine: about 0.2% of the frames have a checksum error and are skipped. Do not enable an internal pull-up or pull-down on the RX pin (`mode: INPUT`), it would shift the level.
 
 The board in the picture is an M5Stack Atom Lite, which already comes with a case. RX is GPIO32 (yellow Grove wire), the 100k is inside the heat shrink tube. 5V (red) and GND (black) come from the front panel:
 

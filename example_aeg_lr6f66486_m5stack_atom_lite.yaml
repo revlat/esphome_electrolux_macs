@@ -1,0 +1,146 @@
+# AEG LR6F66486 with an M5Stack Atom Lite, 100k in series on the RX line (see README)
+esphome:
+  name: aeg-lr6f66486
+  friendly_name: "AEG Washing Machine"
+  comment: "AEG Washing Machine"
+  name_add_mac_suffix: true
+
+external_components:
+  - source: github://agocsdaniel/esphome_electrolux_macs
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+  baud_rate: 115200
+  level: DEBUG
+  
+# Enable Home Assistant API
+api:
+
+ota:
+  - platform: esphome
+    password: ""
+
+network:
+    enable_ipv6: true
+
+web_server:
+
+wifi:
+  ssid: ""
+  password: ""
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    password: ""
+  fast_connect: true
+  enable_rrm: true
+
+captive_portal:
+
+#######################################
+# Device specific Config Begins Below #
+#######################################
+
+uart:
+  id: uart_macs
+  rx_pin:
+    number: GPIO32
+    inverted: true
+    mode: INPUT    # no pull-up/pull-down with the 100k
+  baud_rate: 9600
+  parity: EVEN
+
+electrolux_washing_machine_macs:
+  uart_id: uart_macs
+  motor_drum_ratio: 12.2
+
+sensor:
+  - platform: electrolux_washing_machine_macs
+    selected_program_number:
+      id: washing_machine_selected_program_number
+      name: "Selected program number"
+      on_value:
+        then:
+          - lambda: |-
+              if (std::isnan(x)) id(washing_machine_selected_program_name).publish_state("");
+              else id(washing_machine_selected_program_name).publish_state(id(washing_machine_program_names)[(int) x]);
+    remaining_time:
+      name: "Remaining time"
+    start_delay_time:
+      name: "Start delay"
+    wash_temperature:
+      name: "Wash temperature"
+    spin_speed:
+      name: "Spin speed"
+    load:
+      name: "Load"
+    max_load:
+      name: "Max load"
+    current_water_temperature:
+      name: "Water temperature"
+      filters:
+        - delta: 0.5
+    current_drum_speed:
+      name: "Drum speed"
+      # sent every second; the drum pauses every 16 s, so take the max instead of throttling
+      filters:
+        - max:
+            window_size: 15
+            send_every: 15
+            send_first_at: 1
+    total_working_hours:
+      name: "Working hours"
+    total_cycles:
+      name: "Wash cycles"
+      
+binary_sensor:
+  - platform: electrolux_washing_machine_macs
+    powered_on:
+      name: "Powered on"
+    running:
+      name: "Running"
+    door_locked:
+      name: "Door locked"
+    pre_wash_enabled:
+      name: "Pre-wash enabled"
+    stain_wash:
+      name: "Stain wash"
+    extra_rinse:
+      name: "Extra rinse"
+    soft_plus:
+      name: "Soft plus"
+    easy_iron:
+      name: "Easy iron"
+
+mapping:
+  - id: washing_machine_program_names
+    from: int
+    to: string
+    entries:
+      0: "Reset"
+      1: "Eco 40-60"
+      2: "Cotton"
+      3: "Synthetics"
+      4: "Delicates"
+      5: "Wool"
+      6: "20 min - 3 kg"
+      7: "Down"
+      8: "Outdoor"
+      9: "Machine cleaning"
+      10: "Hygiene"
+
+text_sensor:
+  - platform: electrolux_washing_machine_macs
+    active_alarm:
+      name: "Alarm"
+    appliance_state:
+      name: "State"
+    program_phase:
+      name: "Phase"
+  - platform: template
+    id: washing_machine_selected_program_name
+    name: "Selected program"
