@@ -179,7 +179,7 @@ EWX 14 washing machine
          xx xx - measured load, probably in grams
          00 00 - not measured yet
          FF FF - measuring
-         03 E8 - 1000 -> 1 kg
+         03 E8 - 1000 -> 1 kg (LR6F66486: empty drum sent 200, then 1000 one second later)
                xx - max load of the program x 0.1 kg
                1E - 3 kg
                46 - 7 kg
@@ -232,6 +232,58 @@ Defaults after selecting the program. The numbers differ from the EW6SN347SHI.
 | 8  | Outdoor                              | 30   | 1200 | 99      | 2.5 kg   |
 | 9  | Machine cleaning (Maschinenreinigung)| 60   | 1200 | 95      | -        |
 | 10 | Hygiene                              | 60   | 1400 | 245     | 8 kg     |
+
+
+## Program change (50 03) of the AEG LR6F66486
+
+Checked by pressing every option of Cotton 40 °C. Bytes are counted from 0 (`50`).
+
+`50 03 28 1C 00 00 00 01 01 00 00 01 02 00`
+
+| Byte | Meaning |
+|------|---------|
+| 2    | temperature, `00` = cold |
+| 3    | spin speed x50 |
+| 4    | `01` = partial program (rinse only or spin/drain only), `80` with Hygiene |
+| 6    | `04` = stain, `40` = dB, extra silent (spin speed 0, 26 min shorter), `80` = "---", rinse hold (spin speed stays 1400, only 4 min shorter). Not verified in a running program |
+| 7    | `80` = soak/prewash, low bits: `01` = normal, `02` = time save, `10` = more time save |
+| 11   | delay x30 min (the component reads byte 9, so the delay shows 0 until the start) |
+| 12   | program |
+
+Rinse only and spin/drain only send the same `50 03`. They differ in the `55 03` sent just before:
+
+```
+55 03 F8 5C 00 01 F0 01 27 FF 18 2C 00 00 00 00 - rinse only
+55 03 F8 5C 00 01 00 01 27 FF 18 28 00 00 00 00 - spin/drain only
+55 03 38 5C 04 93 FD D3 27 FF 18 2E 00 00 00 00 - back to the full program
+```
+
+Program time of Cotton 40 °C, 1400 (154 min) after changing one option:
+
+| Option | Minutes |
+|--------|---------|
+| cold, 20 or 30 °C | 147 |
+| 50 or 60 °C | 154 |
+| 95 °C | 165 |
+| spin 400 - 1200 | 154 |
+| "---" | 150 |
+| dB/quiet | 128 |
+| stain | 182 |
+| soak/prewash | 181 |
+| time save / more time save | 130 / 56 |
+| rinse only | 41 |
+| spin/drain only | 16 |
+
+
+## Appliance state (52 00) of the AEG LR6F66486
+
+Bytes are counted from 0 (`52`).
+
+- Byte 5, `04`: drum is turning
+- Byte 5, `20`: unknown. Not the heater, it is also set for 1 - 3 min in the rinses
+- Byte 7, `80`: drain pump, set while draining and spinning
+- End of the program: `06` (waiting for door), 3 s later `03` (finished), then `0B` (off)
+- `57 00 00 91 91 41` is sent at power on, probably stored alarms
 
 
 ## Inverter
@@ -313,15 +365,15 @@ AD 00 04 B4 3C 23 1E 2C 54 60 02 E9
    03 - from inverter to controller
       xx xx - motor speed
             xx xx
-                  xx - Drum temperature like ? (LR6F66486: water temperature, 14 -> 40 while heating)
-                     xx - controller temperature like (LR6F66486: 0 until the heating starts, so probably something else)
+                  xx - Drum temperature like ? (LR6F66486: probably motor or inverter temperature, not water: max. 41 while washing at 60 °C, 39 -> 54 during the final spin)
+                     xx - controller temperature like (LR6F66486: only updated when the drum starts, 37 -> 48 after the final spin, maybe a second motor temperature)
                         xx xx
                               00
                               01 
                                  00
                                     00
                                     20
-                                       xx xx - Water level (LR6F66486: depends on drum rotation and direction, so probably something else)
+                                       xx xx - Water level (LR6F66486: starts again at every drum start, so probably a motor value)
                                              xx
                                                 00 00
                                                 01 AB
