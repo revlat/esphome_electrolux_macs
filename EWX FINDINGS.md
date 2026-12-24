@@ -179,7 +179,7 @@ EWX 14 washing machine
          xx xx - measured load, probably in grams
          00 00 - not measured yet
          FF FF - measuring
-         03 E8 - 1000 -> 1 kg (LR6F66486: empty drum sent 200, then 1000 one second later)
+         03 E8 - 1000 -> 1 kg (LR6F66486: empty drum sent 200, a small load of roughly 500 - 800 g sent 500, so probably grams. Both were followed by 1000 1 - 2 s later, probably the minimum)
                xx - max load of the program x 0.1 kg
                1E - 3 kg
                46 - 7 kg
@@ -236,7 +236,7 @@ Defaults after selecting the program. The numbers differ from the EW6SN347SHI.
 
 ## Program change (50 03) of the AEG LR6F66486
 
-Checked by pressing every option of Cotton 40 °C. Bytes are counted from 0 (`50`).
+Checked by pressing the options of Cotton 40 °C. Bytes are counted from 0 (`50`).
 
 `50 03 28 1C 00 00 00 01 01 00 00 01 02 00`
 
@@ -245,9 +245,10 @@ Checked by pressing every option of Cotton 40 °C. Bytes are counted from 0 (`50
 | 2    | temperature, `00` = cold |
 | 3    | spin speed x50 |
 | 4    | `01` = partial program (rinse only or spin/drain only), `80` with Hygiene |
-| 6    | `04` = stain, `40` = dB, extra silent (spin speed 0, 26 min shorter), `80` = "---", rinse hold (spin speed stays 1400, only 4 min shorter). Not verified in a running program |
+| 6    | `01` = easy iron (spin speed changes to 1000), `04` = stain, `30` = extra rinse (also sets the soft plus bit `20`, byte 10 changes to `02`), `40` = dB, extra silent (spin speed 0, 26 min shorter), `80` = "---", rinse hold (spin speed stays 1400, only 4 min shorter). Not verified in a running program |
 | 7    | `80` = soak/prewash, low bits: `01` = normal, `02` = time save, `10` = more time save |
-| 11   | delay x30 min (the component reads byte 9, so the delay shows 0 until the start) |
+| 10   | `02` with extra rinse |
+| 11   | delay x30 min, checked with 30, 60 and 90 min (byte 9 on the EW6SN347SHI) |
 | 12   | program |
 
 Rinse only and spin/drain only send the same `50 03`. They differ in the `55 03` sent just before:
@@ -270,6 +271,8 @@ Program time of Cotton 40 °C, 1400 (154 min) after changing one option:
 | dB/quiet | 128 |
 | stain | 182 |
 | soak/prewash | 181 |
+| extra rinse | 197 |
+| easy iron | 152 |
 | time save / more time save | 130 / 56 |
 | rinse only | 41 |
 | spin/drain only | 16 |
@@ -282,6 +285,7 @@ Bytes are counted from 0 (`52`).
 - Byte 5, `04`: drum is turning
 - Byte 5, `20`: unknown. Not the heater, it is also set for 1 - 3 min in the rinses
 - Byte 7, `80`: drain pump, set while draining and spinning
+- `09` without an alarm: pause pressed during the delayed start, so not always an error
 - End of the program: `06` (waiting for door), 3 s later `03` (finished), then `0B` (off)
 - `57 00 00 91 91 41` is sent at power on, probably stored alarms
 
