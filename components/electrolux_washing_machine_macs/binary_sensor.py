@@ -6,7 +6,6 @@ from esphome.const import (
     DEVICE_CLASS_POWER,
     DEVICE_CLASS_RUNNING,
     DEVICE_CLASS_DOOR,
-    ENTITY_CATEGORY_DIAGNOSTIC,
 )
 
 from . import CONF_ELECTROLUX_WASHING_MACHINE_MACS_ID, ElectroluxWashingMachineMacsComponent
@@ -21,7 +20,6 @@ CONF_SOFT_PLUS = "soft_plus"
 CONF_EASY_IRON = "easy_iron"
 CONF_RINSE_HOLD = "rinse_hold"
 CONF_EXTRA_SILENT = "extra_silent"
-CONF_DRAIN_PUMP = "drain_pump"
 
 TYPES = [
     CONF_POWERED_ON,
@@ -34,7 +32,6 @@ TYPES = [
     CONF_EASY_IRON,
     CONF_RINSE_HOLD,
     CONF_EXTRA_SILENT,
-    CONF_DRAIN_PUMP,
 ]
 
 CONFIG_SCHEMA = cv.Schema(
@@ -62,10 +59,6 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_RINSE_HOLD): binary_sensor.binary_sensor_schema(
         ),
         cv.Optional(CONF_EXTRA_SILENT): binary_sensor.binary_sensor_schema(
-        ),
-        cv.Optional(CONF_DRAIN_PUMP): binary_sensor.binary_sensor_schema(
-            device_class=DEVICE_CLASS_RUNNING,
-            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
     }
 ).extend(cv.COMPONENT_SCHEMA)

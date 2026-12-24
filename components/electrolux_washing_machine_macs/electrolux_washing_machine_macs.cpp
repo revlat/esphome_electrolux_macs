@@ -102,9 +102,6 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
     case MACS_MESSAGE_TYPE_STATE:
       if (data.size() < 8) break;
       this->appliance_state_ = data[2];
-#ifdef USE_BINARY_SENSOR
-      if (this->drain_pump_binary_sensor_) this->drain_pump_binary_sensor_->publish_state((data[7] & 0x80) != 0);
-#endif
 #ifdef USE_TEXT_SENSOR
       this->publish_appliance_state_();
       if (this->program_phase_text_sensor_) this->program_phase_text_sensor_->publish_state(program_phase_to_string(data[2], data[3]));

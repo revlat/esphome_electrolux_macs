@@ -59,7 +59,6 @@ class ElectroluxWashingMachineMacsComponent : public esphome::electrolux_macs::E
   SUB_BINARY_SENSOR(easy_iron)
   SUB_BINARY_SENSOR(rinse_hold)
   SUB_BINARY_SENSOR(extra_silent)
-  SUB_BINARY_SENSOR(drain_pump)
 #endif
 
   protected:

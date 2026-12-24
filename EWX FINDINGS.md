@@ -284,7 +284,8 @@ Bytes are counted from 0 (`52`).
 
 - Byte 5, `04`: drum is turning
 - Byte 5, `20`: unknown. Not the heater, it is also set for 1 - 3 min in the rinses
-- Byte 7, `80`: drain pump, set while draining and spinning
+- Byte 7, `80`: unknown, maybe a pump or valve. Set while draining and spinning, but also for minutes while soaking at the start of the wash and while paused there
+- Pause: `04`, 3 s later the door is unlocked (byte 5 `01` cleared). After the start `02` again, the remaining time stays the same
 - `09` without an alarm: pause pressed during the delayed start, so not always an error
 - End of the program: `06` (waiting for door), 3 s later `03` (finished), then `0B` (off)
 - `57 00 00 91 91 41` is sent at power on, probably stored alarms

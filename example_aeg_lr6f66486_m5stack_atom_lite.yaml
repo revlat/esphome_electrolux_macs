@@ -120,8 +120,6 @@ binary_sensor:
       name: "Rinse hold"
     extra_silent:
       name: "Extra silent"
-    drain_pump:
-      name: "Drain pump"
 
 mapping:
   - id: washing_machine_program_names
