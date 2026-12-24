@@ -34,8 +34,29 @@ static const char *program_phase_to_string(uint8_t state, uint8_t phase) {
     default: return "Unknown";
   }
 }
+
+void ElectroluxWashingMachineMacsComponent::publish_appliance_state_() {
+  if (!this->appliance_state_text_sensor_) return;
+  uint8_t state = this->appliance_state_;
+  // The LR6F66486 also sends the error state without an alarm when the delayed start is paused
+  if (state == MACS_APPLIANCE_STATE_ERROR && this->alarm_ == 0) state = MACS_APPLIANCE_STATE_PAUSED;
+  this->appliance_state_text_sensor_->publish_state(appliance_state_to_string(state));
+}
 #endif
 
+#ifdef USE_SENSOR
+// 5 = full time, 1 = shortest
+static float time_manager_level(uint8_t value) {
+  switch (value & 0x1F) {
+    case 0x01: return 5;
+    case 0x02: return 4;
+    case 0x08: return 3;
+    case 0x10: return 2;
+    case 0x00: return 1;
+    default: return NAN;
+  }
+}
+#endif
 
 void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t source, std::vector<uint8_t> data) {  
   uint8_t msg_type_ = data[0];
@@ -79,8 +100,13 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
       break;
       
     case MACS_MESSAGE_TYPE_STATE:
+      if (data.size() < 8) break;
+      this->appliance_state_ = data[2];
+#ifdef USE_BINARY_SENSOR
+      if (this->drain_pump_binary_sensor_) this->drain_pump_binary_sensor_->publish_state((data[7] & 0x80) != 0);
+#endif
 #ifdef USE_TEXT_SENSOR
-      if (this->appliance_state_text_sensor_) this->appliance_state_text_sensor_->publish_state(appliance_state_to_string(data[2]));
+      this->publish_appliance_state_();
       if (this->program_phase_text_sensor_) this->program_phase_text_sensor_->publish_state(program_phase_to_string(data[2], data[3]));
 #endif
       switch (data[2]) {
@@ -89,11 +115,13 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
           if (this->powered_on_binary_sensor_) this->powered_on_binary_sensor_->publish_state(0);
           if (this->running_binary_sensor_) this->running_binary_sensor_->publish_state(0);
           if (this->door_locked_binary_sensor_) this->door_locked_binary_sensor_->publish_state(0);
-          if (this->pre_wash_enabled_binary_sensor_) this->pre_wash_enabled_binary_sensor_->publish_state(NAN);
-          if (this->stain_wash_binary_sensor_) this->stain_wash_binary_sensor_->publish_state(NAN);
-          if (this->extra_rinse_binary_sensor_) this->extra_rinse_binary_sensor_->publish_state(NAN);
-          if (this->soft_plus_binary_sensor_) this->soft_plus_binary_sensor_->publish_state(NAN);
-          if (this->easy_iron_binary_sensor_) this->easy_iron_binary_sensor_->publish_state(NAN);
+          if (this->pre_wash_enabled_binary_sensor_) this->pre_wash_enabled_binary_sensor_->publish_state(false);
+          if (this->stain_wash_binary_sensor_) this->stain_wash_binary_sensor_->publish_state(false);
+          if (this->extra_rinse_binary_sensor_) this->extra_rinse_binary_sensor_->publish_state(false);
+          if (this->soft_plus_binary_sensor_) this->soft_plus_binary_sensor_->publish_state(false);
+          if (this->easy_iron_binary_sensor_) this->easy_iron_binary_sensor_->publish_state(false);
+          if (this->rinse_hold_binary_sensor_) this->rinse_hold_binary_sensor_->publish_state(false);
+          if (this->extra_silent_binary_sensor_) this->extra_silent_binary_sensor_->publish_state(false);
 #endif
 #ifdef USE_SENSOR
           if (this->remaining_time_sensor_) this->remaining_time_sensor_->publish_state(NAN);
@@ -129,12 +157,14 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
       break;
       
     case MACS_MESSAGE_TYPE_PROGRAM_SET:
+      if (data.size() < 13) break;
 #ifdef USE_SENSOR
       if (this->wash_temperature_sensor_) this->wash_temperature_sensor_->publish_state((float) data[2]);
       if (this->spin_speed_sensor_) this->spin_speed_sensor_->publish_state((float) encode_uint16(0, data[3])*50);
-      if (this->start_delay_time_sensor_) this->start_delay_time_sensor_->publish_state((float) encode_uint16(0, data[9])*30);
+      // byte 9 on the EW6SN347SHI, byte 11 on the LR6F66486, the other one is 0
+      if (this->start_delay_time_sensor_) this->start_delay_time_sensor_->publish_state((float) (data[9] != 0 ? data[9] : data[11])*30);
       if (this->selected_program_number_sensor_) this->selected_program_number_sensor_->publish_state((float) data[12]);
-      // if (this->time_manager_sensor_) this->time_manager_sensor_->publish_state((float) data[12]);
+      if (this->time_manager_sensor_) this->time_manager_sensor_->publish_state(time_manager_level(data[7]));
 #endif
 #ifdef USE_BINARY_SENSOR
       if (this->easy_iron_binary_sensor_) this->easy_iron_binary_sensor_->publish_state((data[6] & 0x01) != 0);
@@ -142,10 +172,14 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
       if (this->extra_rinse_binary_sensor_) this->extra_rinse_binary_sensor_->publish_state((data[6] & 0x10) != 0);
       if (this->soft_plus_binary_sensor_) this->soft_plus_binary_sensor_->publish_state((data[6] & 0x20) != 0);
       if (this->pre_wash_enabled_binary_sensor_) this->pre_wash_enabled_binary_sensor_->publish_state((data[7] & 0x80) != 0);
+      if (this->rinse_hold_binary_sensor_) this->rinse_hold_binary_sensor_->publish_state((data[6] & 0x80) != 0);
+      if (this->extra_silent_binary_sensor_) this->extra_silent_binary_sensor_->publish_state((data[6] & 0x40) != 0);
 #endif
       break;
       
     case MACS_MESSAGE_TYPE_ALARM:
+      if (data.size() < 3) break;
+      this->alarm_ = data[2];
 #ifdef USE_TEXT_SENSOR
       if (this->active_alarm_text_sensor_) {
         if(data[2] != 0) {
@@ -153,6 +187,8 @@ void ElectroluxWashingMachineMacsComponent::decode_ui_(uint8_t target, uint8_t s
           this->active_alarm_text_sensor_->publish_state(alarm_buf, 3);
         } else this->active_alarm_text_sensor_->publish_state(alarm_buf, 0);
       }
+      // the alarm may arrive after the state
+      if (this->appliance_state_ == MACS_APPLIANCE_STATE_ERROR) this->publish_appliance_state_();
 #endif
       break;
       

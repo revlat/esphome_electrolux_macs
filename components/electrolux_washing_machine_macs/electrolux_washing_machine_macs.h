@@ -57,10 +57,18 @@ class ElectroluxWashingMachineMacsComponent : public esphome::electrolux_macs::E
   SUB_BINARY_SENSOR(extra_rinse)
   SUB_BINARY_SENSOR(soft_plus)
   SUB_BINARY_SENSOR(easy_iron)
+  SUB_BINARY_SENSOR(rinse_hold)
+  SUB_BINARY_SENSOR(extra_silent)
+  SUB_BINARY_SENSOR(drain_pump)
 #endif
 
   protected:
   float motor_drum_ratio_{1};
+  uint8_t appliance_state_{0};
+  int16_t alarm_{-1};  // -1 = not known yet, 0 = no alarm
+#ifdef USE_TEXT_SENSOR
+  void publish_appliance_state_();
+#endif
   void decode_data_(uint8_t target, uint8_t source, std::vector<uint8_t> data) override;
   void decode_inverter_(uint8_t target, uint8_t source, std::vector<uint8_t> data);
   void decode_ui_(uint8_t target, uint8_t source, std::vector<uint8_t> data);

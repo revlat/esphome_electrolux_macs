@@ -80,8 +80,10 @@ sensor:
       name: "Load"
     max_load:
       name: "Max load"
-    current_water_temperature:
-      name: "Water temperature"
+    time_manager:    # 5 = full time, 4 = time save, 2 = more time save
+      name: "Time manager"
+    current_water_temperature:    # not water on this model, probably the motor or inverter
+      name: "Motor temperature"
       filters:
         - delta: 0.5
     current_drum_speed:
@@ -111,10 +113,15 @@ binary_sensor:
       name: "Stain wash"
     extra_rinse:
       name: "Extra rinse"
-    soft_plus:
-      name: "Soft plus"
+    # no soft_plus: extra rinse sets both bits on this model
     easy_iron:
       name: "Easy iron"
+    rinse_hold:
+      name: "Rinse hold"
+    extra_silent:
+      name: "Extra silent"
+    drain_pump:
+      name: "Drain pump"
 
 mapping:
   - id: washing_machine_program_names
